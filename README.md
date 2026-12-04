@@ -24,37 +24,39 @@ Standard deep neural networks frequently produce high softmax confidence scores 
 
 ## 🛠 System Architecture
 
-                 +----------------------------------------+
-                 |       Input Clinical Scan (224x224)    |
-                 +-------------------+--------------------+
-                                     |
-                                     v
-                 +-------------------+--------------------+
-                 |  DiaGuard Pre-Trained Backbone         |
-                 |  (BatchNorm=eval, Dropout=active)      |
-                 +-------------------+--------------------+
-                                     |
-                    +----------------+----------------+
-                    |   T = 20 Stochastic Forward     |
-                    |   Passes + Temperature Scaling  |
-                    +----------------+----------------+
-                                     |
-                    +----------------+----------------+
-                    |                                 |
-                    v                                 v
-    +---------------+---------------+ +---------------+---------------+
-    |   Calibrated Mean Confidence  | |  Epistemic Std & Normalized   |
-    |   & 95% Confidence Interval   | |  Predictive Entropy H_norm    |
-    +---------------+---------------+ +---------------+---------------+
-                    |                                 |
-                    +----------------+----------------+
-                                     |
-                                     v
-                 +-------------------+--------------------+
-                 |   Clinical Triage Decision Gate        |
-                 |   H_norm > 0.45 -> ABSTAIN (Refer)     |
-                 |   H_norm <= 0.45 -> APPROVED           |
-                 +----------------------------------------+
+```text
+                     +----------------------------------------+
+                     |       Input Clinical Scan (224x224)    |
+                     +-------------------+--------------------+
+                                         |
+                                         v
+                     +-------------------+--------------------+
+                     |  DiaGuard Pre-Trained Backbone         |
+                     |  (BatchNorm=eval, Dropout=active)      |
+                     +-------------------+--------------------+
+                                         |
+                        +----------------+----------------+
+                        |   T = 20 Stochastic Forward     |
+                        |   Passes + Temperature Scaling  |
+                        +----------------+----------------+
+                                         |
+                        +----------------+----------------+
+                        |                                 |
+                        v                                 v
+        +---------------+---------------+ +---------------+---------------+
+        |   Calibrated Mean Confidence  | |  Epistemic Std & Normalized   |
+        |   & 95% Confidence Interval   | |  Predictive Entropy H_norm    |
+        +---------------+---------------+ +---------------+---------------+
+                        |                                 |
+                        +----------------+----------------+
+                                         |
+                                         v
+                     +-------------------+--------------------+
+                     |   Clinical Triage Decision Gate        |
+                     |   H_norm > 0.45 -> ABSTAIN (Refer)     |
+                     |   H_norm <= 0.45 -> APPROVED           |
+                     +----------------------------------------+
+```
 
 ---
 
@@ -98,48 +100,63 @@ Practical-5-diaguard-uncertainty/
 ├── requirements.txt                # Python dependencies
 ├── .gitignore                      # Excludes cache, virtualenvs & large binary weights
 └── README.md                       # Project documentation
+```
 
-🚀 Quick Start Guide
-1. Clone the Repository
-Bash
+---
+
+## 🚀 Quick Start Guide
+
+### 1. Clone the Repository
+```bash
 git clone [https://github.com/niralivachhani26/Practical-5-diaguard-uncertainty.git](https://github.com/niralivachhani26/Practical-5-diaguard-uncertainty.git)
 cd Practical-5-diaguard-uncertainty
-2. Set Up Virtual Environment & Dependencies
-Bash
+```
+
+### 2. Set Up Virtual Environment & Dependencies
+```bash
 python -m venv venv
 .\venv\Scripts\activate        # Windows
 # source venv/bin/activate     # Linux/macOS
 pip install -r requirements.txt
-3. Run Uncertainty Engine & Calibration Benchmarks
-Bash
+```
+
+### 3. Run Uncertainty Engine & Calibration Benchmarks
+```bash
 python uncertainty_engine.py
 python evaluate_calibration.py
-Sample Telemetry Output (JSON)
-JSON
+```
+
+### Sample Telemetry Output (JSON)
+```json
 {
   "predicted_class": 1,
-  "calibrated_confidence": 0.9612,
-  "ci_95": [0.9284, 0.9940],
-  "epistemic_std": 0.0167,
-  "normalized_entropy": 0.2371,
-  "abstain": false,
-  "triage_status": "AUTOMATED SCREENING APPROVED"
+  "calibrated_confidence": 0.52,
+  "ci_95": [0.4463, 0.5937],
+  "epistemic_std": 0.0376,
+  "normalized_entropy": 0.9988,
+  "abstain": True,
+  "triage_status": ABSTAIN — Refer to Specialist (High Uncertainty),
+  "mean_probabilities": [0.47999998927116394, 0.5199999809265137]
 }
-🔗 DiaGuard Research Portfolio Series
-Practical 1: Retinal & Plantar Image Preprocessing and Photometric-Safe Augmentation
+```
 
-Practical 2: 5-Stage Diabetic Retinopathy Grading (ResNet-50)
+---
 
-Practical 3: Binary Diabetic Foot Ulcer Screening (EfficientNet-V2-S — 0.9985 ROC-AUC, 98.06% Sensitivity)
+## 🔗 DiaGuard Research Portfolio Series
 
-Practical 4: Full-Stack FastAPI Clinical Inference Portal with Real-Time Grad-CAM (Practical-4-diaguard-portal)
+* **Practical 1:** Retinal & Plantar Image Preprocessing and Photometric-Safe Augmentation
+* **Practical 2:** 5-Stage Diabetic Retinopathy Grading (`ResNet-50`)
+* **Practical 3:** Binary Diabetic Foot Ulcer Screening (`EfficientNet-V2-S` — 0.9985 ROC-AUC, 98.06% Sensitivity)
+* **Practical 4:** Full-Stack FastAPI Clinical Inference Portal with Real-Time Grad-CAM ([`Practical-4-diaguard-portal`](https://github.com/niralivachhani26/Practical-4-diaguard-portal))
+* **Practical 5 (This Repo):** Uncertainty Quantification, Calibration & Selective Clinical Abstention (`Practical-5-diaguard-uncertainty`)
 
-Practical 5 (This Repo): Uncertainty Quantification, Calibration & Selective Clinical Abstention (Practical-5-diaguard-uncertainty)
+---
 
-📄 Citation & Attribution
+## 📄 Citation & Attribution
+
 If you use this framework, uncertainty wrapper, or benchmark code in your research, please cite the primary preprint:
 
-Code snippet
+```bibtex
 @article{kaneriya2026diaguard,
   title     = {DiaGuard: An Explainable Multi-Modal Deep Learning Framework for Joint Diabetic Retinopathy and Foot Ulcer Risk Screening},
   author    = {Kaneriya, Nirali},
@@ -148,31 +165,15 @@ Code snippet
   doi       = {10.5281/zenodo.24419798},
   url       = {[https://doi.org/10.5281/zenodo.24419798](https://doi.org/10.5281/zenodo.24419798)}
 }
-👤 Author & Contact
-Nirali Kaneriya (Published under research name: Kaneriya, N.)
-
-Independent Medical AI Researcher
-
-Surat, Gujarat, India
-
-📧 Email: vnirali261997@gmail.com
-
-🆔 ORCID: 0009-0006-4777-630X
-
-💻 GitHub: @niralivachhani26
-
+```
 
 ---
 
-### 2. Recommended Updates to Your `Practical-4-diaguard-portal` README
+## 👤 Author & Contact
 
-In your **Practical-4** README text above, there are 4 small placeholders/typos worth updating so it matches Practical-5 and your CV/Proposal:
-
-1. **Zenodo Badge (Line 7):** Replace the placeholder link `[https://zenodo.org/](https://zenodo.org/)` with your live DOI badge:
-   ```markdown
-   [![Zenodo Preprint](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24419798-blue)](https://doi.org/10.5281/zenodo.24419798)
-BibTeX Citation (Bottom): Replace 10.5281/zenodo.xxxxxxx with 10.5281/zenodo.24419798 and update the author name to Kaneriya, Nirali.
-
-Author Block (Bottom): Update Nirali Vachhani to Nirali Kaneriya and fix the octokit GitHub: typo to 💻 GitHub: (also add your ORCID link 0009-0006-4777-630X).
-
-Add a 1-line link to Practical-5: Under System Architecture or Citation, mention: "Extended with Monte Carlo Dropout uncertainty quantification and selective abstention in Practical-5-diaguard-uncertainty."
+**Nirali Kaneriya** *(Published under research name: Kaneriya, N.)*  
+*Independent Medical AI Researcher*  
+Surat, Gujarat, India  
+📧 Email: [vnirali261997@gmail.com](mailto:vnirali261997@gmail.com)  
+🆔 ORCID: [0009-0006-4777-630X](https://orcid.org/0009-0006-4777-630X)  
+💻 GitHub: [@niralivachhani26](https://github.com/niralivachhani26)
